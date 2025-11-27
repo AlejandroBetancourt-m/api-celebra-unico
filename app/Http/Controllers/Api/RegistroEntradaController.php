@@ -49,7 +49,7 @@ class RegistroEntradaController extends Controller
             return response()->json([
                 'message'  => 'El codigo se encuentra registrado.',
                 'registro' => $registro,
-            ], 409); // 409 = Conflict
+            ], 409); 
         }
 
         $registro->estado                      = 'Asiste';
@@ -75,10 +75,6 @@ class RegistroEntradaController extends Controller
         return response()->json($registros);
     }
 
-    /**
-     * GET /api/registros/pendientes/{localId}
-     * Trae registros pendientes filtrados por local_id.
-     */
     public function pendientesPorLocal(Request $request, int $localId)
     {
         $usuario = $this->checkToken($request);
@@ -91,10 +87,6 @@ class RegistroEntradaController extends Controller
         return response()->json($registros);
     }
 
-    /**
-     * GET /api/registros/asistidos
-     * Trae TODOS los registros con estado 'Asiste'.
-     */
     public function asistidos(Request $request)
     {
         $usuario = $this->checkToken($request);
@@ -107,10 +99,6 @@ class RegistroEntradaController extends Controller
         return response()->json($registros);
     }
 
-    /**
-     * GET /api/registros/asistidos/{localId}
-     * Trae registros asistidos filtrados por local_id.
-     */
     public function asistidosPorLocal(Request $request, int $localId)
     {
         $usuario = $this->checkToken($request);
@@ -123,9 +111,6 @@ class RegistroEntradaController extends Controller
         return response()->json($registros);
     }
 
-    /**
-     * Helper privado para validar el token y devolver el usuario.
-     */
     private function checkToken(Request $request): ?Usuario
     {
         $authHeader = $request->header('Authorization');

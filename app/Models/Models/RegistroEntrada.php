@@ -20,10 +20,6 @@ class RegistroEntrada extends Model
         'Usuario_registra_asistencia',
     ];
 
-    /**
-     * Trae todos los registros con estado NULL (pendientes).
-     * Si se pasa $localId, filtra además por local_id.
-     */
     public static function obtenerPendientes(?int $localId = null): array
     {
         $query = self::query()
@@ -40,10 +36,6 @@ class RegistroEntrada extends Model
             ->toArray();
     }
 
-    /**
-     * Trae todos los registros con estado = 'Asiste'.
-     * Si se pasa $localId, filtra además por local_id.
-     */
     public static function obtenerAsistidos(?int $localId = null): array
     {
         $query = self::query()

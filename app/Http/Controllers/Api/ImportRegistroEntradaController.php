@@ -11,16 +11,10 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ImportRegistroEntradaController extends Controller
 {
-    /**
-     * POST /api/cargar-entradas
-     * Recibe un Excel con columnas:
-     *  - A: local  -> se inserta en local_id
-     *  - B: codigo -> se inserta en codigo_barra
-     * El backend pone fecha_creacion = now().
-     */
+
     public function importar(Request $request)
     {
-        // 1) Validar token (igual que en otros endpoints)
+
         $authHeader = $request->header('Authorization');
 
         if (! $authHeader) {
@@ -37,7 +31,6 @@ class ImportRegistroEntradaController extends Controller
             return response()->json(['message' => 'Token inválido'], 401);
         }
 
-        // 2) Validar que venga un archivo
         $request->validate([
             'archivo' => 'required|file|mimes:xlsx,xls,csv',
         ], [
@@ -47,28 +40,23 @@ class ImportRegistroEntradaController extends Controller
 
         $file = $request->file('archivo');
 
-        // 3) Leer el Excel con PhpSpreadsheet
         $spreadsheet = IOFactory::load($file->getRealPath());
         $sheet       = $spreadsheet->getActiveSheet();
 
-        $highestRow  = $sheet->getHighestRow(); // última fila con datos
+        $highestRow  = $sheet->getHighestRow(); 
 
         $insertados = 0;
         $saltados   = 0;
 
-        // Asumimos encabezados en la fila 1: "local" | "codigo"
-        // Empezamos desde la fila 2
         for ($row = 2; $row <= $highestRow; $row++) {
             $local      = $sheet->getCell('A' . $row)->getValue();
             $codigo     = $sheet->getCell('B' . $row)->getValue();
 
-            // Saltar filas vacías
             if ($local === null && $codigo === null) {
                 $saltados++;
                 continue;
             }
 
-            // Puedes limpiar / castear si es necesario
             $localId    = (int) $local;
             $codigoBar  = trim((string) $codigo);
 
@@ -77,7 +65,6 @@ class ImportRegistroEntradaController extends Controller
                 continue;
             }
 
-            // Opcional: evitar duplicados (mismo local_id + codigo_barra)
             $existe = RegistroEntrada::where('local_id', $localId)
                 ->where('codigo_barra', $codigoBar)
                 ->exists();

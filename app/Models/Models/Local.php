@@ -22,10 +22,6 @@ class Local extends Model
         return $this->hasMany(RegistroEntrada::class, 'local_id', 'id');
     }
 
-    /**
-     * Resumen de TODOS los locales.
-     * Devuelve: cod_local, nombre_sucursal, total_registros, total_asistieron, total_pendientes
-     */
     public static function obtenerResumenTodos(): array
     {
         $rows = self::query()
@@ -45,9 +41,6 @@ class Local extends Model
         })->toArray();
     }
 
-    /**
-     * Resumen para un local específico por cod_local.
-     */
     public static function obtenerResumenPorCodigo(int $codLocal): ?array
     {
         $row = self::query()
