@@ -62,4 +62,82 @@ class RegistroEntradaController extends Controller
             'registro' => $registro,
         ]);
     }
+
+    public function pendientes(Request $request)
+    {
+        $usuario = $this->checkToken($request);
+        if (! $usuario) {
+            return response()->json(['message' => 'Token inválido o no enviado'], 401);
+        }
+
+        $registros = RegistroEntrada::obtenerPendientes();
+
+        return response()->json($registros);
+    }
+
+    /**
+     * GET /api/registros/pendientes/{localId}
+     * Trae registros pendientes filtrados por local_id.
+     */
+    public function pendientesPorLocal(Request $request, int $localId)
+    {
+        $usuario = $this->checkToken($request);
+        if (! $usuario) {
+            return response()->json(['message' => 'Token inválido o no enviado'], 401);
+        }
+
+        $registros = RegistroEntrada::obtenerPendientes($localId);
+
+        return response()->json($registros);
+    }
+
+    /**
+     * GET /api/registros/asistidos
+     * Trae TODOS los registros con estado 'Asiste'.
+     */
+    public function asistidos(Request $request)
+    {
+        $usuario = $this->checkToken($request);
+        if (! $usuario) {
+            return response()->json(['message' => 'Token inválido o no enviado'], 401);
+        }
+
+        $registros = RegistroEntrada::obtenerAsistidos();
+
+        return response()->json($registros);
+    }
+
+    /**
+     * GET /api/registros/asistidos/{localId}
+     * Trae registros asistidos filtrados por local_id.
+     */
+    public function asistidosPorLocal(Request $request, int $localId)
+    {
+        $usuario = $this->checkToken($request);
+        if (! $usuario) {
+            return response()->json(['message' => 'Token inválido o no enviado'], 401);
+        }
+
+        $registros = RegistroEntrada::obtenerAsistidos($localId);
+
+        return response()->json($registros);
+    }
+
+    /**
+     * Helper privado para validar el token y devolver el usuario.
+     */
+    private function checkToken(Request $request): ?Usuario
+    {
+        $authHeader = $request->header('Authorization');
+
+        if (! $authHeader) {
+            return null;
+        }
+
+        $token = str_starts_with($authHeader, 'Bearer ')
+            ? substr($authHeader, 7)
+            : $authHeader;
+
+        return Usuario::where('api_token', $token)->first();
+    }
 }
